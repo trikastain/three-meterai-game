@@ -1,0 +1,14 @@
+# Editor / OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs / caches
+*.log
+*.tmp
+node_modules/
+
+# Secrets
+.env
+.env.*
+!.env.example

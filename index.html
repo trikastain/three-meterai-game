@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Jianghu Tiga Meterai — Sumur di Bawah Hujan</title>
+  <meta name="description" content="Sebuah petualangan 2D dari ensiklopedia Jianghu Tiga Meterai. Desa Embun Xuelu, 742 TM.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b0f14'/%3E%3Cpath d='M32 8l5 13 14 2-10 10 3 14-12-7-12 7 3-14-10-10 14-2z' fill='%23d8b46a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="app">
+  <div id="stage">
+    <canvas id="world" width="960" height="640" aria-label="Layar permainan"></canvas>
+
+    <div id="hud" class="hidden">
+      <div class="hud-left">
+        <div id="scene-name">Sumur Embun</div>
+        <div id="objective">Memulai perjalanan...</div>
+      </div>
+      <div class="hud-right">
+        <button class="hud-btn" data-ui="inventory" title="Materium (I)">Materium <span>I</span></button>
+        <button class="hud-btn" data-ui="journal" title="Buku cerita (J)">Buku <span>J</span></button>
+        <button class="hud-btn" data-ui="sound" id="btn-sound">Suara: Nyala</button>
+        <button class="hud-btn" data-ui="save" title="Simpan">Simpan</button>
+      </div>
+    </div>
+
+    <section id="title-screen" class="screen active">
+      <div class="title-shade"></div>
+      <div class="title-inner">
+        <div class="seal">3M</div>
+        <div class="kicker">JIANGHU TIGA METERAI · TAHUN 742 TM</div>
+        <h1>SUMUR DI<br><span>BAWAH HUJAN</span></h1>
+        <p class="subtitle">
+          Sebuah petualangan 2D dari ensiklopedia <em>Jianghu Tiga Meterai</em>.<br>
+          Desa Embun Xuelu, Kecamatan Xuelu, Kabupaten Yunmen, Provinsi Lingyun.
+        </p>
+        <div class="menu">
+          <button id="btn-new" class="btn primary big">Mulai Perjalanan</button>
+          <button id="btn-continue" class="btn big" disabled>Lanjutkan</button>
+          <button id="btn-credits" class="btn">Kredit</button>
+        </div>
+        <p class="foot">Pilih jalan, bacakan cerita, dan buktikan bahwa air bukan senjata.</p>
+        <p class="foot controls">WASD / panah: bergerak · Klik objek: bicara &amp; gunakan · I: Materium · J: Buku · Esc: tutup</p>
+        <div class="title-actions">
+          <span class="dot">•</span>
+          <span>Petualangan ini terinspirasi dari 100 bab ensiklopedia; cerita ini memakai Jilid I.</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="credits-screen" class="screen hidden">
+      <div class="panel credits-panel">
+        <div class="kicker">KREDIT</div>
+        <h2>Aset &amp; Inspirasi</h2>
+        <div class="credits-body">
+          <p><strong>Cerita dan dunia:</strong> <em>Jianghu Tiga Meterai — Ensiklopedia dunia wuxia untuk novel berchapter</em> oleh trikastain.<br>
+          <span class="muted">https://github.com/trikastain/Three-Meterai.git</span></p>
+          <p><strong>Latar:</strong> lukisan shan shui publik domain (Li Tang, <em>Intimate Scenery of River and Mountains</em>), Wikimedia Commons, disesuaikan ukurannya.</p>
+          <p><strong>Karakter:</strong> pack sprite <em>32x32 RPG Character Sprites</em> oleh Eldiran, OpenGameArt, CC0.</p>
+          <p><strong>Musik:</strong> “Delusional Lies” oleh megupets (CC0) dan “Sunrise in the Dynasty” oleh Yottabyte1024 (CC-BY 3.0), dari OpenGameArt.</p>
+          <p><strong>Efek suara:</strong> paket SFX OpenGameArt; <code>sfx_catch</code>,
+            <code>sfx_hit</code>, dan <code>sfx_item</code> bermetadata
+            <code>rubberduck</code>, sedangkan <code>sfx_heal</code> berasal
+            dari paket yang sama. Rincian di <code>CREDITS.md</code>.</p>
+          <p><strong>Kode:</strong> dibuat untuk proyek ini. Font sistem, tanpa file font eksternal.</p>
+          <p class="muted small">Asset pihak ketiga tetap tunduk pada lisensi aslinya. Lihat <code>CREDITS.md</code> untuk detail.</p>
+        </div>
+        <button id="btn-credits-close" class="btn primary">Kembali</button>
+      </div>
+    </section>
+
+    <div id="dialogue" class="hidden" aria-live="polite">
+      <div class="dialogue-inner">
+        <div id="d-portrait" class="portrait"></div>
+        <div class="d-body">
+          <div id="d-speaker" class="speaker">Narator</div>
+          <div id="d-text" class="d-text"></div>
+          <div id="d-choices" class="choices"></div>
+          <div class="d-foot">
+            <span id="d-hint">Klik atau tekan Space untuk lanjut</span>
+            <button id="d-skip" class="linkbtn" type="button">Tutup</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="inventory" class="panel hidden" role="dialog" aria-label="Materium">
+      <div class="panel-head">
+        <div>
+          <div class="kicker">MATERIUM</div>
+          <h2>Ransel He Xiran</h2>
+        </div>
+        <button class="icon-btn" data-close="inventory" aria-label="Tutup">×</button>
+      </div>
+      <div id="inv-list" class="inv-list"></div>
+      <p class="panel-hint">Klik satu benda untuk memilih, lalu klik lokasi untuk memakainya. Tekan I atau Esc untuk menutup.</p>
+    </div>
+
+    <div id="journal" class="panel hidden" role="dialog" aria-label="Buku cerita">
+      <div class="panel-head">
+        <div>
+          <div class="kicker">BUKU CERITA</div>
+          <h2>Catatan Embun Xuelu</h2>
+        </div>
+        <button class="icon-btn" data-close="journal" aria-label="Tutup">×</button>
+      </div>
+      <div class="journal-grid">
+        <div>
+          <div class="kicker">Tugas</div>
+          <p id="journal-objective">—</p>
+        </div>
+        <div>
+          <div class="kicker">Lore</div>
+          <div id="journal-lore" class="lore-list"></div>
+        </div>
+      </div>
+      <p class="panel-hint">Cerita ini memakai Jilid I <em>Sumur di Bawah Hujan</em> dari ensiklopedia Jianghu Tiga Meterai.</p>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+    <div id="ending" class="screen hidden">
+      <div class="panel ending-panel">
+        <div class="kicker">EPILOG</div>
+        <h2 id="ending-title">—</h2>
+        <div id="ending-text" class="ending-text"></div>
+        <div id="ending-flags" class="ending-flags"></div>
+        <div class="menu row">
+          <button id="btn-again" class="btn primary">Main Lagi</button>
+          <button id="btn-ending-title" class="btn">Judul</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="fade" class="fade"></div>
+  </div>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/dialogue.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
