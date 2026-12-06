@@ -10,56 +10,56 @@ const GM = (() => {
       role: "Anak angkat He Yun",
       sprite: "he_xiran",
       color: "#d8b46a",
-      portrait: "assets/sprites/chars/he_xiran_0.png"
+      portrait: "assets/vn/portraits/he_xiran_0.png"
     },
     luo_ning: {
       name: "Luo Ning",
       role: "Penenun dan mantan murid Benang Darah",
       sprite: "luo_ning",
       color: "#9bd16b",
-      portrait: "assets/sprites/chars/luo_ning_0.png"
+      portrait: "assets/vn/portraits/luo_ning_0.png"
     },
     qiao_mingxia: {
       name: "Qiao Mingxia",
       role: "Pemilik kedai Qiao",
       sprite: "qiao_mingxia",
       color: "#7fb3d5",
-      portrait: "assets/sprites/chars/qiao_mingxia_0.png"
+      portrait: "assets/vn/portraits/qiao_mingxia_0.png"
     },
     shen_luhua: {
       name: "Shen Luhua",
       role: "Dokter desa",
       sprite: "shen_luhua",
       color: "#e8d08a",
-      portrait: "assets/sprites/chars/shen_luhua_0.png"
+      portrait: "assets/vn/portraits/shen_luhua_0.png"
     },
     he_yun: {
       name: "He Yun",
       role: "Pencatat air",
       sprite: "he_yun",
       color: "#c9c2b2",
-      portrait: "assets/sprites/chars/he_yun_0.png"
+      portrait: "assets/vn/portraits/he_yun_0.png"
     },
     officer: {
       name: "Ofsijer",
       role: "Petugas kabupaten",
       sprite: "officer",
       color: "#d96a5a",
-      portrait: "assets/sprites/chars/officer_0.png"
+      portrait: "assets/vn/portraits/officer_0.png"
     },
     guard: {
       name: "Penjaga Hutan",
       role: "Penjaga hutan Embun",
       sprite: "guard",
       color: "#b48ad4",
-      portrait: "assets/sprites/chars/guard_0.png"
+      portrait: "assets/vn/portraits/guard_0.png"
     },
     rong_yun: {
       name: "Rong Yun",
       role: "Kurir kantor kabupaten",
       sprite: "rong_yun",
       color: "#b8b2a8",
-      portrait: "assets/sprites/chars/rong_yun_0.png"
+      portrait: "assets/vn/portraits/rong_yun_0.png"
     }
   };
 
