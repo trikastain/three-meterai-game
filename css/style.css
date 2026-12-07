@@ -60,7 +60,6 @@ body {
   display: block;
   width: 100%;
   height: 100%;
-  image-rendering: pixelated;
   background: #070a0e;
 }
 
@@ -83,12 +82,19 @@ body {
 
 .screen.active { display: grid; }
 
+#title-screen {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(4, 8, 12, 0.30), rgba(3, 6, 9, 0.84) 68%),
+    url("../assets/vn/title.jpg") center center / cover no-repeat;
+  backdrop-filter: none;
+}
+
 .title-shade {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 50% 38%, rgba(216, 180, 106, 0.10), transparent 46%),
-    linear-gradient(180deg, rgba(4, 7, 10, 0.92), rgba(4, 7, 10, 0.55) 48%, rgba(4, 7, 10, 0.94));
+    radial-gradient(circle at 50% 30%, rgba(216, 180, 106, 0.10), transparent 52%),
+    linear-gradient(180deg, rgba(3, 6, 9, 0.72), rgba(3, 6, 9, 0.20) 46%, rgba(3, 6, 9, 0.86));
 }
 
 .title-inner {
@@ -98,8 +104,9 @@ body {
   text-align: center;
   padding: 34px 30px 26px;
   border: 1px solid var(--line);
-  background: linear-gradient(180deg, rgba(10, 15, 21, 0.72), rgba(6, 9, 13, 0.55));
-  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.55) inset;
+  background: linear-gradient(180deg, rgba(10, 15, 21, 0.60), rgba(6, 9, 13, 0.42));
+  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.45) inset, 0 24px 70px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(7px) saturate(115%);
   border-radius: 4px;
 }
 
@@ -323,19 +330,22 @@ body {
 .dialogue-inner {
   display: flex;
   gap: 14px;
-  padding: 14px 16px 12px;
-  border: 1px solid rgba(216, 180, 106, 0.5);
+  padding: 12px 15px 10px;
+  border: 1px solid rgba(216, 180, 106, 0.45);
   background:
-    linear-gradient(180deg, rgba(15, 22, 30, 0.97), rgba(7, 11, 16, 0.98));
+    linear-gradient(180deg, rgba(15, 22, 30, 0.92), rgba(6, 10, 14, 0.96));
   box-shadow: 0 20px 70px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(0, 0, 0, 0.8) inset;
   border-radius: 4px;
-  min-height: 170px;
+  min-height: 152px;
+  backdrop-filter: blur(6px);
+  position: relative;
+  overflow: hidden;
 }
 
 .portrait {
-  flex: 0 0 112px;
-  width: 112px;
-  height: 112px;
+  flex: 0 0 120px;
+  width: 120px;
+  height: 120px;
   border: 1px solid rgba(216, 180, 106, 0.55);
   background:
     radial-gradient(circle at 50% 42%, rgba(216, 180, 106, 0.12), transparent 62%),
@@ -343,14 +353,17 @@ body {
   display: grid;
   place-items: center;
   overflow: hidden;
+  border-radius: 3px;
+  box-shadow: 0 0 0 3px rgba(7, 11, 16, 0.9), 0 8px 24px rgba(0, 0, 0, 0.55);
 }
 
 .portrait img {
-  width: 112px;
-  height: 112px;
-  image-rendering: pixelated;
-  object-fit: contain;
-  image-rendering: pixelated;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  display: block;
+  filter: saturate(1.02) contrast(1.03);
 }
 
 .portrait.none {
@@ -364,6 +377,17 @@ body {
   font-family: var(--serif);
   font-size: 38px;
   color: rgba(216, 180, 106, 0.5);
+}
+
+.dialogue-inner::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0.55;
 }
 
 .d-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
@@ -381,10 +405,10 @@ body {
   flex: 1 1 auto;
   color: #f3e9d7;
   font-family: var(--serif);
-  font-size: clamp(16px, 1.7vw, 21px);
-  line-height: 1.48;
+  font-size: clamp(15px, 1.62vw, 20px);
+  line-height: 1.45;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
-  min-height: 84px;
+  min-height: 64px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -668,8 +692,7 @@ body {
   #objective { font-size: 11px; }
   .hud-btn { padding: 7px 8px; font-size: 10px; }
   .dialogue-inner { flex-direction: column; gap: 8px; min-height: 0; padding: 10px 11px 9px; }
-  .portrait { width: 72px; height: 72px; flex-basis: 72px; }
-  .portrait img { width: 72px; height: 72px; }
+  .portrait { width: 76px; height: 76px; flex-basis: 76px; }
   .d-text { font-size: 15px; min-height: 0; }
   .choices { grid-template-columns: 1fr; }
   .d-foot { font-size: 10px; }

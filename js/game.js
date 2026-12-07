@@ -53,6 +53,7 @@
     gameStarted: false,
     ending: null,
     paused: false,
+    hover: null,
     keys: Object.create(null),
     time: 0,
     lastTs: 0
@@ -224,6 +225,7 @@
     Game.dialogue = null;
     $("dialogue").classList.add("hidden");
     Game.selectedItem = null;
+    Game.hover = null;
     closePanels();
     hideEnding();
     Game.paused = false;
@@ -680,7 +682,7 @@
       if (Game.selectedItem) useItemOnHotspot(Game.selectedItem, h);
       else interact(h);
     } else {
-      Game.player.target = { x: clamp(p.x, 40, W - 40), y: clamp(p.y, 470, H - 40) };
+      Game.player.target = { x: clamp(p.x, 40, W - 40), y: clamp(p.y, 470, H - 58) };
     }
     closePanels();
   }
@@ -692,6 +694,14 @@
 
   function bindInput() {
     canvas.addEventListener("click", onCanvasClick);
+    canvas.addEventListener("mousemove", (event) => {
+      if (!Game.scene || Game.dialogue || Game.ending) return;
+      const p = canvasPoint(event);
+      const h = findHotspotAt(p.x, p.y);
+      Game.hover = h ? { id: h.id } : null;
+      canvas.style.cursor = h ? "pointer" : "default";
+    });
+    canvas.addEventListener("mouseleave", () => { Game.hover = null; });
     $("dialogue").addEventListener("click", onDialogueClick);
 
     window.addEventListener("keydown", (event) => {
@@ -929,14 +939,17 @@
     return bgCache.get(path);
   }
 
-  function getSprite(name, frame) {
-    const key = name + "_" + frame;
-    if (!spriteCache.has(key)) {
+  function getSprite(name) {
+    if (!spriteCache.has(name)) {
       const img = new Image();
-      img.src = `assets/sprites/chars/${key}.png`;
-      spriteCache.set(key, img);
+      // Prefer the painted figure; fall back to the old sprite sheet frame.
+      img.onerror = () => {
+        if (!img.src.endsWith("/" + name + "_0.png")) img.src = `assets/sprites/chars/${name}_0.png`;
+      };
+      img.src = `assets/sprites/chars/${name}.png`;
+      spriteCache.set(name, img);
     }
-    return spriteCache.get(key);
+    return spriteCache.get(name);
   }
 
   function drawBackground(scene) {
@@ -957,22 +970,11 @@
       ctx.fillStyle = scene.tint;
       ctx.fillRect(0, 0, W, H);
     }
-    const bottom = ctx.createLinearGradient(0, H * 0.55, 0, H);
+    const bottom = ctx.createLinearGradient(0, H * 0.62, 0, H);
     bottom.addColorStop(0, "rgba(0,0,0,0)");
-    bottom.addColorStop(1, "rgba(0,0,0,0.55)");
+    bottom.addColorStop(1, "rgba(0,0,0,0.34)");
     ctx.fillStyle = bottom;
     ctx.fillRect(0, 0, W, H);
-  }
-
-  function drawGround() {
-    ctx.fillStyle = "rgba(6, 10, 14, 0.34)";
-    ctx.fillRect(0, 520, W, H - 520);
-    ctx.strokeStyle = "rgba(216, 180, 106, 0.14)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(0, 520);
-    ctx.lineTo(W, 520);
-    ctx.stroke();
   }
 
   function rr(x, y, w, h, r) {
@@ -1039,226 +1041,88 @@
     ctx.restore();
   }
 
-  function drawProps(id) {
+  function softGlow(x, y, r, rgb, alpha) {
+    if (alpha <= 0.002 || r <= 0) return;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(${rgb}, ${alpha})`);
+    g.addColorStop(0.42, `rgba(${rgb}, ${alpha * 0.40})`);
+    g.addColorStop(1, `rgba(${rgb}, 0)`);
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.fillStyle = g;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    ctx.restore();
+  }
+
+  /* Painted plates already carry the props, so the playfield only gets
+     living light: lantern bloom, drifting mist, and charges for the
+     magical machinery. */
+  function drawAmbient(id, t) {
+    const flicker = 0.9 + 0.06 * Math.sin(t * 6.1) + 0.04 * Math.sin(t * 11.3);
+
     if (id === "sumur") {
-      // well
-      shadow(260, 565, 120, 20);
-      rect(212, 470, 96, 92, "#1b1712", "#d8b46a", 2);
-      circle(260, 482, 72, "#241c15", "#d8b46a");
-      circle(260, 484, 55, "#10242d", "#7fb3d5");
-      rect(216, 398, 14, 82, "#5b3a24", "#d8b46a");
-      rect(300, 398, 14, 82, "#5b3a24", "#d8b46a");
-      rect(208, 392, 116, 16, "#6b452c", "#d8b46a");
-      poly([[190, 396], [330, 396], [260, 348]], "#5b3a24", "#d8b46a");
-      poly([[200, 394], [320, 394], [260, 356]], "#7b5232", null);
-      // bucket
-      poly([[250, 452], [270, 452], [266, 470], [254, 470]], "#8a5a32", "#d8b46a");
-      // notice board
-      rect(718, 520, 14, 84, "#4a2f1d", "#d8b46a");
-      rect(842, 520, 14, 84, "#4a2f1d", "#d8b46a");
-      rect(696, 448, 196, 112, "#6b4a2e", "#d8b46a");
-      rect(712, 464, 164, 84, "#f2e8d5", "#b9a77f");
-      line(724, 482, 852, 482, "#8a7b61", 2);
-      line(724, 500, 830, 500, "#8a7b61", 2);
-      line(724, 518, 800, 518, "#8a7b61", 2);
-      circle(726, 470, 6, "#b64b3a", null);
-      // fence
-      line(420, 548, 470, 500, "#6b4a2e", 5);
-      line(520, 548, 470, 500, "#6b4a2e", 5);
-      line(420, 548, 520, 548, "#6b4a2e", 5);
-      // stones
-      circle(560, 560, 16, "#2b3036", "#d8b46a");
-      circle(610, 570, 22, "#252a30", "#d8b46a");
+      softGlow(112, 232, 135, "255, 158, 74", 0.40 * flicker);
+      softGlow(728, 330, 120, "255, 178, 96", 0.32 * flicker);
+      softGlow(430 + Math.sin(t * 0.15) * 70, 470, 320, "150, 190, 205", 0.045);
     }
 
     if (id === "rumah") {
-      // house wall
-      rect(610, 282, 350, 358, "rgba(58, 38, 24, 0.96)", "#d8b46a");
-      poly([[590, 288], [980, 288], [900, 220], [690, 220]], "#4a2f1d", "#d8b46a");
-      poly([[610, 286], [960, 286], [890, 235], [700, 235]], "#6b452c", null);
-      // windows
-      rect(670, 340, 120, 112, "#1a242c", "#d8b46a");
-      rect(682, 352, 96, 88, "#f2c46a");
-      rect(842, 340, 100, 112, "#1a242c", "#d8b46a");
-      rect(854, 352, 76, 88, "#d99a4a");
-      line(730, 340, 730, 452, "#d8b46a", 3);
-      line(670, 396, 790, 396, "#d8b46a", 3);
-      line(892, 340, 892, 452, "#d8b46a", 3);
-      line(842, 396, 942, 396, "#d8b46a", 3);
-      // door
-      rect(770, 455, 92, 150, "#3a2418", "#d8b46a");
-      circle(846, 532, 5, "#d8b46a", null);
-      // shelves
-      rect(710, 300, 200, 190, "#3a2418", "#d8b46a");
-      for (let i = 0; i < 3; i++) {
-        const y = 318 + i * 54;
-        line(722, y, 888, y, "#d8b46a", 2);
-        for (let j = 0; j < 4; j++) {
-          rect(728 + j * 36, y - 26, 26, 26, i % 2 ? "#3d5a4a" : "#5a3d4a", "#d8b46a");
-        }
-      }
-      // desk
-      rect(380, 500, 280, 30, "#5b3a24", "#d8b46a");
-      rect(400, 530, 18, 55, "#4a2f1d", "#d8b46a");
-      rect(622, 530, 18, 55, "#4a2f1d", "#d8b46a");
-      rect(404, 492, 86, 20, "#f2e8d5", "#b9a77f");
-      rect(506, 492, 60, 20, "#d9c7a8", "#b9a77f");
-      // photo
-      rect(170, 470, 150, 112, "#2a1d14", "#d8b46a");
-      rect(182, 482, 126, 88, "#d9c7a8", null);
-      circle(245, 512, 13, "#9bd16b", null);
-      line(210, 552, 245, 522, "#9bd16b", 4);
-      line(280, 552, 245, 522, "#9bd16b", 4);
+      softGlow(298, 480, 165, "255, 172, 92", 0.38 * flicker);
+      softGlow(702, 322, 130, "255, 168, 84", 0.26 * flicker);
     }
 
     if (id === "teahouse") {
-      // teahouse facade
-      rect(0, 300, 350, 340, "rgba(64, 42, 26, 0.96)", "#d8b46a");
-      poly([[-20, 304], [370, 304], [300, 236], [20, 236]], "#4a2f1d", "#d8b46a");
-      poly([[0, 302], [350, 302], [300, 252], [50, 252]], "#6b452c", null);
-      // counter
-      rect(300, 520, 240, 42, "#5b3a24", "#d8b46a");
-      rect(318, 562, 18, 55, "#4a2f1d", "#d8b46a");
-      rect(502, 562, 18, 55, "#4a2f1d", "#d8b46a");
-      circle(360, 500, 9, "#f2e8d5", "#b9a77f");
-      circle(400, 500, 9, "#f2e8d5", "#b9a77f");
-      circle(440, 500, 9, "#f2e8d5", "#b9a77f");
-      // lantern
-      circle(210, 344, 18, "#f0c46a", "#d8b46a");
-      line(210, 326, 210, 312, "#d8b46a", 3);
-      // boat
-      poly([[700, 538], [920, 538], [884, 606], [736, 606]], "#3b2418", "#d8b46a");
-      poly([[710, 544], [910, 544], [878, 586], [742, 586]], "#5b3a24", null);
-      line(810, 544, 810, 430, "#d8b46a", 4);
-      poly([[810, 432], [890, 478], [810, 478]], "#6b452c", "#d8b46a");
-      // crates
-      rect(742, 500, 120, 74, "#6b452c", "#d8b46a");
-      line(742, 500, 862, 574, "#d8b46a", 3);
-      line(862, 500, 742, 574, "#d8b46a", 3);
-      rect(760, 470, 86, 44, "#7b5232", "#d8b46a");
-      line(760, 492, 846, 492, "#d8b46a", 2);
-      // dock planks
-      for (let i = 0; i < 6; i++) line(620 + i * 36, 610, 620 + i * 36 + 80, 610, "#d8b46a", 3);
+      softGlow(128, 228, 155, "255, 146, 62", 0.42 * flicker);
+      softGlow(376, 238, 140, "255, 138, 56", 0.36 * flicker);
+      softGlow(862, 320, 200, "130, 180, 200", 0.10);
     }
 
     if (id === "bamboo") {
-      // distant stalks
-      const distant = [70, 150, 250, 330, 430, 520, 640, 760, 880, 930];
-      distant.forEach((x, i) => {
-        const w = 16 + (i % 3) * 5;
-        rect(x - w / 2, 0, w, 520, "#244a2c", "#172e1e");
-        for (let yy = 30; yy < 510; yy += 46) {
-          line(x - w / 2, yy, x + w / 2, yy, "#3d6b3e", 2);
-        }
-        poly([[x - 24, 74], [x + 24, 74], [x, 42]], "#356033", null);
-      });
-      // main clusters
-      const clusters = [
-        { x: 250, y: 520, h: 240 },
-        { x: 470, y: 525, h: 270 },
-        { x: 690, y: 520, h: 250 }
-      ];
-      clusters.forEach((c, i) => {
-        for (let j = -1; j <= 1; j++) {
-          const x = c.x + j * 34;
-          rect(x - 12, c.y - c.h, 24, c.h, i === 1 ? "#3f6f3a" : "#356033", "#1d3a24");
-          for (let yy = c.y - c.h + 24; yy < c.y; yy += 44) {
-            line(x - 12, yy, x + 12, yy, "#5d8a4e", 2);
-          }
-          poly([[x - 30, c.y - c.h + 30 + (j + 1) * 20], [x + 30, c.y - c.h + 20 + (j + 1) * 20], [x, c.y - c.h + 10]], "#4c7a45", null);
-        }
-        shadow(c.x, c.y + 10, 100, 18);
-      });
-      // tunnel entrance
-      const open = Game.progress.bambuSolved;
-      poly([[760, 525], [760, 450], [820, 392], [880, 450], [880, 525]], open ? "rgba(20, 35, 28, 0.96)" : "rgba(8, 12, 10, 0.97)", "#d8b46a");
-      if (open) {
-        poly([[774, 520], [774, 458], [820, 414], [866, 458], [866, 520]], "rgba(120, 220, 255, 0.18)", null);
-        circle(820, 505, 28, "rgba(140, 230, 255, 0.10)", null);
-      } else {
-        poly([[774, 520], [774, 458], [820, 414], [866, 458], [866, 520]], "rgba(5, 8, 6, 0.98)", null);
+      const sun = ctx.createLinearGradient(420, 0, 560, 420);
+      sun.addColorStop(0, "rgba(226, 240, 214, 0.16)");
+      sun.addColorStop(1, "rgba(226, 240, 214, 0)");
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.fillStyle = sun;
+      ctx.fillRect(300, 0, 420, 460);
+      ctx.restore();
+      if (Game.progress.bambuSolved) {
+        const pulse = 0.55 + 0.45 * Math.sin(t * 2.2);
+        softGlow(872, 355, 120 + pulse * 16, "130, 226, 240", 0.20 + pulse * 0.12);
       }
-      line(760, 486, 880, 486, "rgba(216, 180, 106, 0.18)", 2);
-      line(760, 526, 880, 526, "rgba(216, 180, 106, 0.14)", 2);
-      line(820, 392, 820, 565, "rgba(216, 180, 106, 0.14)", 2);
-      // river band
-      ctx.fillStyle = "rgba(35, 70, 90, 0.30)";
-      ctx.fillRect(0, 600, W, 40);
-      for (let i = 0; i < 8; i++) line(80 + i * 110, 616 + (i % 2) * 8, 150 + i * 110, 616 + (i % 2) * 8, "rgba(160, 210, 230, 0.22)", 2);
     }
 
     if (id === "terowongan") {
-      // stone arches
-      rect(0, 0, W, H, "rgba(12, 18, 24, 0.98)", null);
-      for (let row = 0; row < 3; row++) {
-        for (let col = 0; col < 6; col++) {
-          const x = 40 + col * 160 + (row % 2) * 70;
-          const y = 40 + row * 150;
-          rect(x, y, 140, 120, "#2a333d", "#d8b46a");
-          rect(x + 12, y + 12, 116, 96, "rgba(40, 48, 58, 0.8)", null);
-        }
-      }
-      // large arch
-      poly([[120, 570], [120, 360], [300, 240], [480, 360], [480, 570]], null, null);
-      // device
-      shadow(530, 560, 150, 24);
-      rect(438, 470, 184, 112, "#2b3340", "#d8b46a");
-      rect(456, 492, 148, 64, "#1a2028", "#d8b46a");
-      circle(530, 524, 28, "rgba(120, 220, 255, 0.85)", "#e8fbff");
-      circle(530, 524, 12, "#f2fbff", null);
-      line(450, 500, 380, 470, "#d8b46a", 6);
-      line(610, 500, 680, 470, "#d8b46a", 6);
-      rect(360, 455, 60, 26, "#2b3340", "#d8b46a");
-      rect(690, 455, 60, 26, "#2b3340", "#d8b46a");
-      // table and books
-      rect(700, 545, 230, 26, "#5b3a24", "#d8b46a");
-      rect(720, 520, 18, 30, "#4a2f1d", "#d8b46a");
-      rect(890, 520, 18, 30, "#4a2f1d", "#d8b46a");
-      rect(716, 500, 34, 22, "#d9c7a8", "#8a7b61");
-      rect(756, 504, 30, 18, "#9bd16b", "#4a2f1d");
-      rect(792, 498, 36, 24, "#7fb3d5", "#2a1d14");
-      // exit arch
-      poly([[850, 565], [850, 470], [900, 420], [950, 470], [950, 565]], null, null);
+      const pulse = 0.5 + 0.5 * Math.sin(t * 1.7);
+      softGlow(408, 330, 150 + pulse * 20, "110, 224, 240", 0.26 + pulse * 0.16);
+      softGlow(300, 470, 220, "80, 170, 200", 0.07);
+      softGlow(790, 400, 110, "255, 178, 96", 0.20 * flicker);
+      // thin mist crawling over the water
+      const drift = Math.sin(t * 0.3) * 50;
+      softGlow(480 + drift, 545, 280, "170, 200, 215", 0.05);
     }
 
     if (id === "court") {
-      // interior wall: keep the scene reading as an office, not a mountain backdrop
-      rect(0, 0, W, H, "rgba(16, 21, 27, 0.94)", null);
-      // facade
-      rect(0, 250, W, 390, "rgba(48, 54, 64, 0.96)", "#d8b46a");
-      poly([[0, 250], [960, 250], [860, 180], [100, 180]], "#3a4048", "#d8b46a");
-      poly([[40, 250], [920, 250], [840, 200], [120, 200]], "#59616c", null);
-      // columns
-      [110, 300, 490, 680].forEach((x) => {
-        rect(x, 320, 70, 270, "#c9c2b2", "#3a4048");
-        rect(x + 10, 330, 50, 250, "#ded7c7", null);
-        rect(x - 10, 310, 90, 22, "#8b8578", "#3a4048");
-        rect(x - 10, 570, 90, 22, "#8b8578", "#3a4048");
-      });
-      // desk
-      rect(620, 520, 290, 34, "#5b3a24", "#d8b46a");
-      rect(650, 554, 20, 55, "#4a2f1d", "#d8b46a");
-      rect(870, 554, 20, 55, "#4a2f1d", "#d8b46a");
-      rect(640, 505, 140, 22, "#f2e8d5", "#b9a77f");
-      rect(790, 505, 90, 22, "#d9c7a8", "#b9a77f");
-      circle(860, 516, 7, "#b64b3a", null);
-      // cabinet
-      rect(160, 470, 220, 150, "#3a2418", "#d8b46a");
-      for (let i = 0; i < 3; i++) line(175, 505 + i * 42, 355, 505 + i * 42, "#d8b46a", 2);
-      // window
-      rect(420, 350, 180, 150, "#1a242c", "#d8b46a");
-      rect(435, 365, 150, 120, "#f2c46a");
-      line(510, 365, 510, 485, "#d8b46a", 4);
-      line(435, 425, 585, 425, "#d8b46a", 4);
-      // ground
-      ctx.fillStyle = "rgba(10, 12, 16, 0.35)";
-      ctx.fillRect(0, 585, W, 55);
+      softGlow(640, 372, 150, "255, 176, 100", 0.26 * flicker);
+      const beam = ctx.createLinearGradient(880, 250, 520, 600);
+      beam.addColorStop(0, "rgba(210, 226, 236, 0.13)");
+      beam.addColorStop(1, "rgba(210, 226, 236, 0)");
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.fillStyle = beam;
+      ctx.fillRect(500, 240, 400, 380);
+      ctx.restore();
     }
   }
 
   function drawCharacterSprite(img, x, y, frame, bob) {
     if (img && img.complete && img.naturalWidth) {
-      ctx.drawImage(img, x - 64, y - 128 + (bob || 0), 128, 128);
+      const height = 142;
+      const width = height * (img.width / img.height);
+      const walking = frame > 0;
+      const lift = walking ? (frame % 2 === 1 ? 3 : 0) : 0;
+      const sway = walking ? (frame === 1 ? 1.4 : frame === 3 ? -1.4 : 0) : 0;
+      ctx.drawImage(img, x - width / 2 + sway, y - height + (bob || 0) - lift, width, height);
     } else {
       // simple fallback so a missing sprite never leaves a blank hole
       ctx.save();
@@ -1275,7 +1139,7 @@
     Game.scene.npcs.forEach((npc, i) => {
       const char = CHARACTERS[npc.char];
       if (!char) return;
-      const img = getSprite(char.sprite, 0);
+      const img = getSprite(char.sprite);
       const bob = Math.sin(Game.time * 2 + i * 1.7) * 1.5;
       shadow(npc.x, npc.y, 36, 10);
       drawCharacterSprite(img, npc.x, npc.y, 0, bob);
@@ -1284,26 +1148,75 @@
 
   function drawPlayer() {
     const char = CHARACTERS.he_xiran;
-    const img = getSprite(char.sprite, Game.player.frame);
+    const img = getSprite(char.sprite);
     shadow(Game.player.x, Game.player.y, 38, 11);
     drawCharacterSprite(img, Game.player.x, Game.player.y, Game.player.frame, 0);
   }
 
-  function drawHints() {
-    if (!Game.scene || Game.dialogue || Game.ending) return;
-    const h = nearestHotspot();
-    if (!h) return;
-    const cx = h.x + h.w / 2;
-    const cy = h.y + h.h / 2;
-    const d = Math.hypot(cx - Game.player.x, cy - Game.player.y);
-    if (d > 300) return;
+  function drawLabel(h) {
+    const text = h.label;
+    if (!text) return;
     ctx.save();
-    ctx.strokeStyle = `rgba(216, 180, 106, ${0.20 + 0.12 * Math.sin(Game.time * 4)})`;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(cx, cy - 190, 8 + Math.sin(Game.time * 4) * 2, 0, Math.PI * 2);
+    ctx.font = "600 15px Georgia, 'Times New Roman', serif";
+    const w = ctx.measureText(text).width + 24;
+    const x = clamp(h.x + h.w / 2 - w / 2, 8, W - w - 8);
+    const y = clamp(h.y - 36, 8, H - 44);
+    rr(x, y, w, 28, 4);
+    ctx.fillStyle = "rgba(6, 10, 15, 0.88)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(232, 200, 138, 0.72)";
+    ctx.lineWidth = 1;
     ctx.stroke();
+    ctx.fillStyle = "#f8efdc";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, x + w / 2, y + 15);
     ctx.restore();
+  }
+
+  function drawHotspotMarkers(t) {
+    if (!Game.scene || Game.dialogue || Game.ending) return;
+    const list = hotspotList();
+    const hoveredId = Game.hover ? Game.hover.id : null;
+
+    list.forEach((h) => {
+      const cx = h.x + h.w / 2;
+      const cy = h.y + h.h / 2;
+      const isExit = !!(h.action && h.action.scene);
+      const isHovered = hoveredId === h.id;
+      const near = Math.hypot(cx - Game.player.x, cy - Game.player.y) < 240;
+
+      if (isExit) {
+        const pulse = 0.5 + 0.5 * Math.sin(t * 2.4 + h.x * 0.05);
+        const my = Math.min(h.y + h.h - 26, H - 46);
+        ctx.save();
+        ctx.globalAlpha = isHovered ? 1 : 0.5 + pulse * 0.3;
+        ctx.strokeStyle = "rgba(240, 208, 148, 1)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(cx, my, 10 + pulse * 2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(240, 208, 148, 0.9)";
+        ctx.beginPath();
+        ctx.arc(cx, my, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (near || isHovered) {
+        const alpha = isHovered ? 0.55 : 0.14 + 0.05 * Math.sin(t * 2.6 + h.y * 0.03);
+        ctx.save();
+        ctx.strokeStyle = `rgba(234, 204, 142, ${alpha})`;
+        ctx.lineWidth = isHovered ? 1.6 : 1;
+        ctx.setLineDash([7, 7]);
+        rr(h.x + 5, h.y + 5, h.w - 10, h.h - 10, 12);
+        ctx.stroke();
+        ctx.restore();
+      }
+    });
+
+    if (hoveredId) {
+      const h = list.find((x) => x.id === hoveredId);
+      if (h) drawLabel(h);
+    }
   }
 
   function drawRain(time) {
@@ -1341,13 +1254,12 @@
       return;
     }
     drawBackground(Game.scene);
-    drawGround();
-    drawProps(Game.sceneId);
+    drawAmbient(Game.sceneId, time / 1000);
     drawNPCs();
     drawPlayer();
-    drawHints();
     drawRain(time);
     drawVignette();
+    drawHotspotMarkers(time / 1000);
   }
 
   /* ---------- loop ---------- */
@@ -1389,7 +1301,7 @@
     }
 
     Game.player.x = clamp(Game.player.x, 34, W - 34);
-    Game.player.y = clamp(Game.player.y, 470, H - 34);
+    Game.player.y = clamp(Game.player.y, 470, H - 58);
     Game.player.frame = Game.player.moving ? 1 + Math.floor(Game.time * 6) % 3 : 0;
   }
 

@@ -12,24 +12,25 @@
 
 ## Aset visual
 
-### Latar
+Seluruh aset visual dibuat khusus untuk proyek ini dengan bantuan model
+pembuatan gambar AI, lalu diolah ulang (crop, penskalaan, grade warna,
+pemotongan latar) agar konsisten satu sama lain. Tidak ada lukisan atau
+sprite pihak ketiga yang dipakai lagi.
 
-- Latar shan shui diadaptasi dari lukisan publik domain, terutama Li Tang,
-  *Intimate Scenery of River and Mountains*, melalui Wikimedia Commons.
-- Ukuran, crop, warna, dan variasi cahaya disesuaikan untuk 1920×1080.
-- Varian latar dan filter warna dibuat untuk proyek ini.
+- **Plat latar** — `assets/vn/bg/`: enam adegan lukis (sumur, rumah, kedai,
+  hutan bambu, saluran bawah tanah, kantor kabupaten), 1440×960.
+  Gaya: cat air/ink Tiongkok dicampur concept art sinematik, palet jade dan
+  indigo dengan aksen emas.
+- **Key art judul** — `assets/vn/title.jpg`, dipakai sebagai latar layar judul.
+- **Portrait tokoh** — `assets/vn/portraits/`: delapan potret dada ke atas
+  (512×512) dengan latar gunung berkabut dan cap merah, satu gaya untuk
+  He Xiran, Luo Ning, Qiao Mingxia, Shen Luhua, He Yun, Ofsijer, Penjaga,
+  dan Rong Yun.
+- **Figur peta** — `assets/sprites/chars/*.png`: satu figur tubuh penuh per
+  tokoh (192×192, latar transparan). Animasi jalan dibuat di mesin permainan
+  lewat variasi posisi vertikal, bukan lembar frame.
 
-### Karakter
-
-- **32x32 RPG Character Sprites** oleh **Eldiran**, OpenGameArt,
-  lisensi **CC0 1.0**.
-  <https://opengameart.org/content/32x32-rpg-character-sprites>
-- Frame berjalan dipisah dari sheet asli, diperbesar 4× ke 128×128, dan
-  disesuaikan warna/pose untuk karakter He Xiran, Luo Ning, Qiao Mingxia,
-  Shen Luhua, He Yun, Ofsijer, Penjaga, dan Rong Yun. Beberapa pose dipakai
-  ulang antar-karakter sesuai kemudahan animasi.
-
-### Kode dan font
+## Kode dan font
 
 - Kode HTML, CSS, JavaScript, dan penarikan gambar dibuat untuk proyek ini.
 - Tidak ada file font eksternal; game memakai font sistem.
@@ -53,5 +54,6 @@
 
 ## Catatan
 
-Aset pihak ketiga tetap tunduk pada lisensi asli. Jika ada ketidaksesuaian
-kredit atau permintaan pencantuman, silakan hubungi pemilik repositori.
+Aset audio pihak ketiga tetap tunduk pada lisensi aslinya. Jika ada
+ketidaksesuaian kredit atau permintaan pencantuman, silakan hubungi pemilik
+repositori.
