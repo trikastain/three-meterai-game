@@ -25,7 +25,9 @@ pejabat, atau mengakhiri pergulatan dengan jalan lain.
 ## Fitur
 
 - Enam lokasi utama: sumur, rumah, kedai Qiao, hutan bambu, saluran bawah
-  tanah, dan kantor kabupaten.
+  tanah, dan kantor kabupaten — masing-masing dengan plat latar lukis sendiri.
+- Delapan portrait tokoh bergaya seragam dan figur tubuh penuh di peta, dengan
+  sorotan emas serta label nama saat kursor menyentuh objek yang bisa dipakai.
 - Sekitar 190 simpul dialog, tiga jalur interaksi, dan empat ending:
   `ending_sidang`, `ending_lindung`, `ending_duel`, `ending_kesepakatan`.
 - Sistem materi sederhana: catatan ayah, daftar desa, tali Luo Ning, kardus,
@@ -77,8 +79,9 @@ three-meterai/
 │   ├── dialogue.js         # simpul dialog dan keputusan
 │   └── game.js             # mesin canva, input, simpan, ending
 ├── assets/
-│   ├── bg/                 # latar shan shui (4 gambar)
-│   ├── sprites/chars/      # 8 karakter, 4 frame berjalan
+│   ├── vn/bg/              # 6 plat latar lukis + key art judul
+│   ├── vn/portraits/       # 8 portrait tokoh (512×512)
+│   ├── sprites/chars/      # 8 figur tokoh di peta (192×192, transparan)
 │   └── audio/              # musik dan efek suara OGG
 ├── README.md
 ├── CREDITS.md
@@ -107,6 +110,9 @@ hilang, gambar/audio akan 404 meskipun halaman HTML tetap tampil.
 
 - Mesin menggunakan `<canvas>` 960×640 dengan skala korespondensi perangkat
   lunak; semua gambar dirender dari data lokasi di `js/data.js`.
+- Latar adalah plat lukis penuh; properti tidak digambar dengan bentuk vektor,
+  melainkan sudah ada di dalam plat. Kanvas hanya menambahkan lapisan
+  suasana (cahaya lentera, kabut, denyut alat) dan penanda interaksi.
 - Dialog dan aksi ditangani di `js/dialogue.js`; simpan disimpan sebagai
   snapshot state yang dapat dimuat ulang.
 - Untuk menguji local, jalankan server di atas dan buka halaman utama.
